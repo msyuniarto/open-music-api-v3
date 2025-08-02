@@ -1,7 +1,8 @@
 class PlaylistSongsHandler {
-  constructor(playlistSongsService, playlistsService, validator) {
+  constructor(playlistSongsService, playlistsService, playlistActivitiesService, validator) {
     this._playlistSongsService = playlistSongsService;
-    this._playlistService = playlistsService;
+    this._playlistsService = playlistsService;
+    this._playlistActivitiesService = playlistActivitiesService;
     this._validator = validator;
 
     this.postPlaylistSongsHandler = this.postPlaylistSongsHandler.bind(this);
@@ -17,9 +18,12 @@ class PlaylistSongsHandler {
     const { songId } = request.payload;
     const { id: credentialId } = request.auth.credentials;
 
-    await this._playlistService.verifyPlaylistAccess(id, credentialId);
+    await this._playlistsService.verifyPlaylistAccess(id, credentialId);
     await this._playlistSongsService.addPlaylistSongs({
-      playlist_id: id, song_id: songId, owner: credentialId,
+      playlistId: id, songId, userId: credentialId,
+    });
+    await this._playlistActivitiesService.logActivity({
+      playlistId: id, songId, userId: credentialId, action: 'add', time: new Date().toISOString(),
     });
 
     const response = h.response({
@@ -34,7 +38,7 @@ class PlaylistSongsHandler {
     const { id } = request.params;
     const { id: credentialId } = request.auth.credentials;
 
-    await this._playlistService.verifyPlaylistAccess(id, credentialId);
+    await this._playlistsService.verifyPlaylistAccess(id, credentialId);
     const playlist = await this._playlistSongsService.getPlaylistSongsById(id);
 
     return {
@@ -46,17 +50,24 @@ class PlaylistSongsHandler {
   }
 
   async deletePlaylistSongsByIdHandler(request) {
+    // console.log(33333);
     this._validator.validatePlaylistSongPayload(request.payload);
     const { id } = request.params;
     const { songId } = request.payload;
     const { id: credentialId } = request.auth.credentials;
 
-    await this._playlistService.verifyPlaylistAccess(id, credentialId);
-    await this._playlistSongsService.deletePlaylistSongsById({ playlist_id: id, song_id: songId });
+    // console.log(22222);
+    await this._playlistsService.verifyPlaylistAccess(id, credentialId);
+    // console.log(111111);
+    await this._playlistSongsService.deletePlaylistSongsById({ playlistId: id, songId });
+
+    await this._playlistActivitiesService.logActivity({
+      playlistId: id, songId, userId: credentialId, action: 'delete', time: new Date().toISOString(),
+    });
 
     return {
       status: 'success',
-      message: 'Lagu berhasil dihapus',
+      message: 'Playlist lagu berhasil dihapus',
     };
   }
 }

@@ -1,6 +1,7 @@
 class PlaylistsHandler {
-  constructor(service, validator) {
-    this._service = service;
+  constructor(playlistsService, collaborationsService, validator) {
+    this._playlistsService = playlistsService;
+    this._collaborationService = collaborationsService;
     this._validator = validator;
 
     this.postPlaylistHandler = this.postPlaylistHandler.bind(this);
@@ -13,7 +14,7 @@ class PlaylistsHandler {
     const { name } = request.payload;
     const { id: credentialId } = request.auth.credentials;
 
-    const playlistId = await this._service.addPlaylist({ name, owner: credentialId });
+    const playlistId = await this._playlistsService.addPlaylist({ name, owner: credentialId });
 
     const response = h.response({
       status: 'success',
@@ -27,7 +28,7 @@ class PlaylistsHandler {
 
   async getPlaylistsHandler(request) {
     const { id: credentialId } = request.auth.credentials;
-    const playlists = await this._service.getPlaylists(credentialId);
+    const playlists = await this._playlistsService.getPlaylists(credentialId);
 
     return {
       status: 'success',
@@ -41,8 +42,9 @@ class PlaylistsHandler {
     const { id } = request.params;
     const { id: credentialId } = request.auth.credentials;
 
-    await this._service.verifyPlaylistAccess(id, credentialId);
-    await this._service.deletePlaylistById(id);
+    // console.log(this._playlistsService);
+    await this._playlistsService.verifyPlaylistOwner(id, credentialId);
+    await this._playlistsService.deletePlaylistById(id);
 
     return {
       status: 'success',
@@ -52,7 +54,7 @@ class PlaylistsHandler {
 
   async deletePlaylistByIdHandlerOld(request) {
     const { id } = request.params;
-    await this._service.deletePlaylistById(id);
+    await this._playlistsService.deletePlaylistById(id);
 
     return {
       status: 'success',

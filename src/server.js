@@ -41,14 +41,19 @@ const collaborations = require('./api/collaborations');
 const CollaborationsService = require('./services/postgres/CollaborationsService');
 const CollaborationsValidator = require('./validator/collaborations');
 
+const playlistActivities = require('./api/playlistActivities');
+const PlaylistActivitiesService = require('./services/postgres/PlaylistActivitiesService');
+const PlaylistActivitiessValidator = require('./validator/playlistActivities');
+
 const init = async () => {
   const albumsService = new AlbumsService();
   const songsService = new SongsService();
   const usersService = new UsersService();
   const authenticationsService = new AuthenticationsService();
   const collaborationsService = new CollaborationsService();
-  const playlistsService = new PlaylistsService();
+  const playlistsService = new PlaylistsService(collaborationsService);
   const playlistSongsService = new PlaylistSongsService(collaborationsService);
+  const playlistActivitiesService = new PlaylistActivitiesService(/* collaborationsService */);
 
   const server = Hapi.server({
     port: process.env.PORT,
@@ -135,7 +140,8 @@ const init = async () => {
     {
       plugin: playlists,
       options: {
-        service: playlistsService,
+        playlistsService,
+        collaborationsService,
         validator: PlaylistsValidator,
       },
     },
@@ -144,15 +150,25 @@ const init = async () => {
       options: {
         playlistSongsService,
         playlistsService,
+        playlistActivitiesService,
         validator: PlaylistSongsValidator,
       },
     },
     {
       plugin: collaborations,
       options: {
-        CollaborationsService,
-        playlistSongsService,
+        collaborationsService,
+        playlistsService,
         validator: CollaborationsValidator,
+      },
+    },
+    {
+      plugin: playlistActivities,
+      options: {
+        playlistActivitiesService,
+        playlistsService,
+        collaborationsService,
+        validator: PlaylistActivitiessValidator,
       },
     },
   ]);

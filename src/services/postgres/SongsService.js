@@ -114,17 +114,17 @@ class SongsService {
       throw new NotFoundError('Lagu tidak ditemukan');
     }
 
-    const note = result.rows[0];
+    const song = result.rows[0];
 
-    if (note.owner !== owner) {
+    if (song.owner !== owner) {
       throw new AuthorizationError('Anda tidak berhak mengakses resource ini');
     }
   }
 
-  async verifySongAccess(noteId, userId) {
+  async verifySongAccess(songId, userId) {
     try {
       // verifikasi owner
-      await this.verifySongOwner(noteId, userId);
+      await this.verifySongOwner(songId, userId);
     } catch (error) {
       if (error instanceof NotFoundError) {
         throw error;
@@ -132,7 +132,7 @@ class SongsService {
 
       // jika gagal verifikasi owner, lanjut verifikasi kolaborator
       // try {
-      //   await this._collaborationService.verifyCollaborator(noteId, userId);
+      //   await this._collaborationService.verifyCollaborator(songId, userId);
       // } catch {
       //   throw error;
       // }

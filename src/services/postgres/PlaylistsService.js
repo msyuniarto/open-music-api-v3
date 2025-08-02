@@ -5,8 +5,9 @@ const NotFoundError = require('../../exceptions/NotFoundError');
 const AuthorizationError = require('../../exceptions/AuthorizationError');
 
 class PlaylistsService {
-  constructor() {
+  constructor(collaborationService) {
     this._pool = new Pool();
+    this._collaborationService = collaborationService;
   }
 
   async addPlaylist({ name, owner }) {
@@ -46,6 +47,7 @@ class PlaylistsService {
       text: 'DELETE FROM playlists WHERE id = $1 RETURNING id',
       values: [id],
     };
+    // console.log(query);
 
     const result = await this._pool.query(query);
 
@@ -89,6 +91,7 @@ class PlaylistsService {
         throw error;
       }
 
+      // console.log(1111111);
       // jika gagal verifikasi owner, lanjut verifikasi kolaborator
       try {
         await this._collaborationService.verifyCollaborator(playlistId, userId);
