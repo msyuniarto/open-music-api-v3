@@ -43,7 +43,7 @@ const CollaborationsValidator = require('./validator/collaborations');
 
 const playlistActivities = require('./api/playlistActivities');
 const PlaylistActivitiesService = require('./services/postgres/PlaylistActivitiesService');
-const PlaylistActivitiessValidator = require('./validator/playlistActivities');
+const PlaylistActivitiesValidator = require('./validator/playlistActivities');
 
 const init = async () => {
   const albumsService = new AlbumsService();
@@ -52,8 +52,8 @@ const init = async () => {
   const authenticationsService = new AuthenticationsService();
   const collaborationsService = new CollaborationsService();
   const playlistsService = new PlaylistsService(collaborationsService);
-  const playlistSongsService = new PlaylistSongsService(collaborationsService);
-  const playlistActivitiesService = new PlaylistActivitiesService(/* collaborationsService */);
+  const playlistSongsService = new PlaylistSongsService();
+  const playlistActivitiesService = new PlaylistActivitiesService();
 
   const server = Hapi.server({
     port: process.env.PORT,
@@ -168,7 +168,7 @@ const init = async () => {
         playlistActivitiesService,
         playlistsService,
         collaborationsService,
-        validator: PlaylistActivitiessValidator,
+        validator: PlaylistActivitiesValidator,
       },
     },
   ]);

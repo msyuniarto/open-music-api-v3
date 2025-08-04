@@ -19,7 +19,9 @@ class SongsService {
 
     const query = {
       text: 'INSERT INTO songs VALUES($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id',
-      values: [id, title, year, genre, performer, duration, albumId, createdAt, updatedAt],
+      values: [
+        id, title, year, genre, performer, duration ?? null, albumId ?? null, createdAt, updatedAt,
+      ],
     };
 
     const result = await this._pool.query(query);
@@ -118,24 +120,6 @@ class SongsService {
 
     if (song.owner !== owner) {
       throw new AuthorizationError('Anda tidak berhak mengakses resource ini');
-    }
-  }
-
-  async verifySongAccess(songId, userId) {
-    try {
-      // verifikasi owner
-      await this.verifySongOwner(songId, userId);
-    } catch (error) {
-      if (error instanceof NotFoundError) {
-        throw error;
-      }
-
-      // jika gagal verifikasi owner, lanjut verifikasi kolaborator
-      // try {
-      //   await this._collaborationService.verifyCollaborator(songId, userId);
-      // } catch {
-      //   throw error;
-      // }
     }
   }
 }

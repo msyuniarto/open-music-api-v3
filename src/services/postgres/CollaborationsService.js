@@ -15,9 +15,6 @@ class CollaborationsService {
       text: 'SELECT * FROM users WHERE id = $1',
       values: [userId],
     };
-    // console.log(playlistId);
-    // console.log(songId);
-    // console.log(userId);
     const resultUser = await this._pool.query(queryUser);
 
     if (!resultUser.rows.length) {
@@ -28,7 +25,6 @@ class CollaborationsService {
       text: 'INSERT INTO collaborations VALUES($1, $2, $3) RETURNING id',
       values: [id, playlistId, userId],
     };
-    console.log(query);
     const result = await this._pool.query(query);
 
     if (!result.rows.length) {
@@ -54,7 +50,6 @@ class CollaborationsService {
       text: 'SELECT * FROM collaborations WHERE playlist_id = $1 AND user_id = $2',
       values: [playlistId, userId],
     };
-    console.log(query);
 
     const result = await this._pool.query(query);
 

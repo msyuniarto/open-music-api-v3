@@ -47,7 +47,6 @@ class PlaylistsService {
       text: 'DELETE FROM playlists WHERE id = $1 RETURNING id',
       values: [id],
     };
-    // console.log(query);
 
     const result = await this._pool.query(query);
 
@@ -61,9 +60,7 @@ class PlaylistsService {
       text: 'SELECT * FROM playlists WHERE id = $1',
       values: [id],
     };
-    // console.log('-----');
-    // console.log(query);
-    // console.log('-----');
+
     const result = await this._pool.query(query);
 
     if (!result.rows.length) {
@@ -71,11 +68,6 @@ class PlaylistsService {
     }
 
     const playlist = result.rows[0];
-    // console.log('------------------------');
-    // console.log(playlist.owner);
-    // console.log(owner);
-    // console.log(playlist.owner !== owner);
-    // console.log('------------------------');
 
     if (playlist.owner !== owner) {
       throw new AuthorizationError('Anda tidak berhak mengakses resource ini');
@@ -91,7 +83,6 @@ class PlaylistsService {
         throw error;
       }
 
-      // console.log(1111111);
       // jika gagal verifikasi owner, lanjut verifikasi kolaborator
       try {
         await this._collaborationService.verifyCollaborator(playlistId, userId);

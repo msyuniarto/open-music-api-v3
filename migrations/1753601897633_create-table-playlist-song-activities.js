@@ -37,10 +37,7 @@ export const up = (pgm) => {
   });
 
   // constraint unique
-  pgm.addConstraint('playlist_song_activities', 'unique_playlist_id_song_id_and_user_id', 'UNIQUE(playlist_id, song_id, user_id)');
-
-  // foreign key
-  pgm.addConstraint('playlist_song_activities', 'fk_playlist_song_activities.playlist_id_playlists.id', 'FOREIGN KEY(playlist_id) REFERENCES playlists(id) ON DELETE CASCADE');
+  pgm.addConstraint('playlist_song_activities', 'unique_playlist_id_song_id_user_id_and_action', 'UNIQUE(playlist_id, song_id, user_id, action)');
 };
 
 /**

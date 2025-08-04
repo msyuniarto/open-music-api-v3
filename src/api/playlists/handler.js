@@ -1,7 +1,7 @@
 class PlaylistsHandler {
   constructor(playlistsService, collaborationsService, validator) {
     this._playlistsService = playlistsService;
-    this._collaborationService = collaborationsService;
+    this._collaborationsService = collaborationsService;
     this._validator = validator;
 
     this.postPlaylistHandler = this.postPlaylistHandler.bind(this);
@@ -42,18 +42,7 @@ class PlaylistsHandler {
     const { id } = request.params;
     const { id: credentialId } = request.auth.credentials;
 
-    // console.log(this._playlistsService);
     await this._playlistsService.verifyPlaylistOwner(id, credentialId);
-    await this._playlistsService.deletePlaylistById(id);
-
-    return {
-      status: 'success',
-      message: 'Playlist berhasil dihapus',
-    };
-  }
-
-  async deletePlaylistByIdHandlerOld(request) {
-    const { id } = request.params;
     await this._playlistsService.deletePlaylistById(id);
 
     return {

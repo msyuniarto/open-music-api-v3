@@ -4,9 +4,8 @@ const InvariantError = require('../../exceptions/InvariantError');
 const NotFoundError = require('../../exceptions/NotFoundError');
 
 class PlaylistSongsService {
-  constructor(/* collaborationService,  */playlistActivitiesService) {
+  constructor(playlistActivitiesService) {
     this._pool = new Pool();
-    // this._collaborationService = collaborationService;
     this._playlistActivitiesService = playlistActivitiesService;
   }
 
@@ -17,24 +16,26 @@ class PlaylistSongsService {
       text: 'SELECT * FROM songs WHERE id = $1',
       values: [songId],
     };
-    // console.log(playlistId);
-    // console.log(songId);
-    // console.log(userId);
+
     const resultSong = await this._pool.query(querySong);
 
     if (!resultSong.rows.length) {
       throw new NotFoundError('Lagu tidak ditemukan');
     }
 
-    // perlu validasi playlist owner?
+    const checkDuplicate = {
+      text: 'SELECT id FROM playlist_songs WHERE playlist_id = $1 AND song_id = $2',
+      values: [playlistId, songId],
+    };
+    const duplicate = await this._pool.query(checkDuplicate);
+    if (duplicate.rows.length) {
+      throw new InvariantError('Lagu sudah ada di playlist');
+    }
 
     const query = {
       text: 'INSERT INTO playlist_songs VALUES($1, $2, $3) RETURNING id',
       values: [id, playlistId, songId],
     };
-    // console.log('==========');
-    // console.log(query);
-    // console.log('==========');
 
     const result = await this._pool.query(query);
 
@@ -46,28 +47,20 @@ class PlaylistSongsService {
   }
 
   async getPlaylistSongsById(id) {
-    const querPlaylist = {
+    const queryPlaylist = {
       text: `SELECT playlists.id, playlists.name, users.username
       FROM playlists
       LEFT JOIN users ON playlists.owner = users.id
       WHERE playlists.id = $1`,
       values: [id],
     };
-    // console.log('====');
-    // console.log(querPlaylist);
-    // console.log('====');
 
-    // perlu validasi playlist owner?
-
-    const resultPlaylist = await this._pool.query(querPlaylist);
+    const resultPlaylist = await this._pool.query(queryPlaylist);
 
     if (!resultPlaylist.rows.length) {
       throw new NotFoundError('Playlist tidak ditemukan');
     }
     const playlist = resultPlaylist.rows[0];
-    // console.log('=====');
-    // console.log(playlist.songId);
-    // console.log('=====');
 
     const querySongs = {
       text: `SELECT songs.id, songs.title, songs.performer
@@ -76,14 +69,8 @@ class PlaylistSongsService {
       WHERE playlist_songs.playlist_id = $1`,
       values: [id],
     };
-    // console.log('---------');
-    // console.log(querySongs);
-    // console.log('---------');
 
     const resultSongs = await this._pool.query(querySongs);
-    // console.log('=====');
-    // console.log(resultSongs);
-    // console.log('=====');
 
     return {
       id: playlist.id,
@@ -98,9 +85,6 @@ class PlaylistSongsService {
       text: 'DELETE FROM playlist_songs WHERE playlist_id = $1 AND song_id = $2 RETURNING id',
       values: [playlistId, songId],
     };
-    console.log(query);
-
-    // perlu validasi playlist owner?
 
     const result = await this._pool.query(query);
 

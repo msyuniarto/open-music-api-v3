@@ -10,9 +10,7 @@ class PlaylistSongsHandler {
     this.deletePlaylistSongsByIdHandler = this.deletePlaylistSongsByIdHandler.bind(this);
   }
 
-  // playlist_songs
   async postPlaylistSongsHandler(request, h) {
-    // console.log('DEBUG VALIDATOR', this._validator);
     this._validator.validatePlaylistSongPayload(request.payload);
     const { id } = request.params;
     const { songId } = request.payload;
@@ -22,8 +20,10 @@ class PlaylistSongsHandler {
     await this._playlistSongsService.addPlaylistSongs({
       playlistId: id, songId, userId: credentialId,
     });
+
+    const time = new Date().toISOString();
     await this._playlistActivitiesService.logActivity({
-      playlistId: id, songId, userId: credentialId, action: 'add', time: new Date().toISOString(),
+      playlistId: id, songId, userId: credentialId, action: 'add', time,
     });
 
     const response = h.response({
@@ -50,19 +50,17 @@ class PlaylistSongsHandler {
   }
 
   async deletePlaylistSongsByIdHandler(request) {
-    // console.log(33333);
     this._validator.validatePlaylistSongPayload(request.payload);
     const { id } = request.params;
     const { songId } = request.payload;
     const { id: credentialId } = request.auth.credentials;
 
-    // console.log(22222);
     await this._playlistsService.verifyPlaylistAccess(id, credentialId);
-    // console.log(111111);
     await this._playlistSongsService.deletePlaylistSongsById({ playlistId: id, songId });
 
+    const time = new Date().toISOString();
     await this._playlistActivitiesService.logActivity({
-      playlistId: id, songId, userId: credentialId, action: 'delete', time: new Date().toISOString(),
+      playlistId: id, songId, userId: credentialId, action: 'delete', time,
     });
 
     return {
