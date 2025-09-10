@@ -1,12 +1,16 @@
+const autoBind = require('auto-bind');
+
 class PlaylistsHandler {
-  constructor(playlistsService, collaborationsService, validator) {
+  constructor(playlistsService, collaborationsService, producerService, validator) {
     this._playlistsService = playlistsService;
     this._collaborationsService = collaborationsService;
+    this._producerService = producerService;
     this._validator = validator;
 
-    this.postPlaylistHandler = this.postPlaylistHandler.bind(this);
-    this.getPlaylistsHandler = this.getPlaylistsHandler.bind(this);
-    this.deletePlaylistByIdHandler = this.deletePlaylistByIdHandler.bind(this);
+    autoBind(this);
+    // this.postPlaylistHandler = this.postPlaylistHandler.bind(this);
+    // this.getPlaylistsHandler = this.getPlaylistsHandler.bind(this);
+    // this.deletePlaylistByIdHandler = this.deletePlaylistByIdHandler.bind(this);
   }
 
   async postPlaylistHandler(request, h) {
@@ -49,6 +53,27 @@ class PlaylistsHandler {
       status: 'success',
       message: 'Playlist berhasil dihapus',
     };
+  }
+
+  async postExportPlaylistsHandler(request, h) {
+    this._validator.validateExportPlaylistsPayload(request.payload);
+    const { id } = request.params;
+    const { id: credentialId } = request.auth.credentials;
+
+    const message = {
+      userId: request.auth.credentials.id,
+      targetEmail: request.payload.targetEmail,
+    };
+
+    await this._playlistsService.verifyPlaylistOwner(id, credentialId);
+    await this._producerService.sendMessage('export:playlists', JSON.stringify(message));
+
+    const response = h.response({
+      status: 'success',
+      message: 'Permintaan Anda dalam antrean',
+    });
+    response.code(201);
+    return response;
   }
 }
 

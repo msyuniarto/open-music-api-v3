@@ -4,4 +4,8 @@ const PlaylistPayloadSchema = Joi.object({
   name: Joi.string().required(),
 });
 
-module.exports = { PlaylistPayloadSchema };
+const ExportPlaylistsPayloadSchema = Joi.object({
+  targetEmail: Joi.string().email({ tlds: true }).required(),
+});
+
+module.exports = { PlaylistPayloadSchema, ExportPlaylistsPayloadSchema };

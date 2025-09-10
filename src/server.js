@@ -44,6 +44,7 @@ const CollaborationsValidator = require('./validator/collaborations');
 const playlistActivities = require('./api/playlistActivities');
 const PlaylistActivitiesService = require('./services/postgres/PlaylistActivitiesService');
 const PlaylistActivitiesValidator = require('./validator/playlistActivities');
+const ProducerService = require('./services/rabbitmq/ProducerService');
 
 const init = async () => {
   const albumsService = new AlbumsService();
@@ -142,6 +143,7 @@ const init = async () => {
       options: {
         playlistsService,
         collaborationsService,
+        producerService: ProducerService,
         validator: PlaylistsValidator,
       },
     },

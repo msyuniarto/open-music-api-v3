@@ -4,10 +4,13 @@ const routes = require('./routes');
 module.exports = {
   name: 'playlists',
   version: '1.0.0',
-  register: async (server, { playlistsService, collaborationService, validator }) => {
+  register: async (server, {
+    playlistsService, collaborationService, producerService, validator,
+  }) => {
     const playlistsHandler = new PlaylistsHandler(
       playlistsService,
       collaborationService,
+      producerService,
       validator,
     );
     server.route(routes(playlistsHandler));
