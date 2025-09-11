@@ -61,7 +61,7 @@ class PlaylistsHandler {
     const { id: credentialId } = request.auth.credentials;
 
     const message = {
-      userId: request.auth.credentials.id,
+      playlistId: id,
       targetEmail: request.payload.targetEmail,
     };
 
@@ -70,7 +70,7 @@ class PlaylistsHandler {
 
     const response = h.response({
       status: 'success',
-      message: 'Permintaan Anda dalam antrean',
+      message: 'Permintaan Anda sedang kami proses',
     });
     response.code(201);
     return response;
