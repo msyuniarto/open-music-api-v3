@@ -4,8 +4,9 @@ const InvariantError = require('../../exceptions/InvariantError');
 const NotFoundError = require('../../exceptions/NotFoundError');
 
 class AlbumsService {
-  constructor() {
+  constructor(cacheService) {
     this._pool = new Pool();
+    this._cacheService = cacheService;
   }
 
   async addAlbum({ name, year }) {
@@ -113,6 +114,9 @@ class AlbumsService {
     if (!result.rows[0].id) {
       throw new InvariantError('Gagal menyukai album');
     }
+
+    // hapus cache album likes
+    await this._cacheService.del(`album-likes:${albumId}`);
   }
 
   async verifyAlbumExists(id) {
@@ -140,15 +144,27 @@ class AlbumsService {
   }
 
   async getAlbumLikes(albumId) {
-    const query = {
-      text: 'SELECT COUNT(*) FROM user_album_likes WHERE album_id = $1',
-      values: [albumId],
-    };
+    try {
+      // cek data di cache
+      const result = await this._cacheService.get(`album-likes:${albumId}`);
+      return {
+        likes: JSON.parse(result),
+        cache: true,
+      };
+    } catch (error) {
+      // cache tidak ditemukan, ambil dari database
+      const query = {
+        text: 'SELECT COUNT(*) FROM user_album_likes WHERE album_id = $1',
+        values: [albumId],
+      };
 
-    const result = await this._pool.query(query);
-    const likes = parseInt(result.rows[0].count, 10);
+      const result = await this._pool.query(query);
+      const likes = parseInt(result.rows[0].count, 10);
 
-    return { likes };
+      // simpan data baru ke cache
+      await this._cacheService.set(`album-likes:${albumId}`, JSON.stringify(likes));
+      return { likes };
+    }
   }
 
   async deleteAlbumLike(albumId, userId) {
@@ -162,6 +178,9 @@ class AlbumsService {
     if (!result.rows.length) {
       throw new InvariantError('Gagal membatalkan suka');
     }
+
+    // hapus cache album likes
+    await this._cacheService.del(`album-likes:${albumId}`);
   }
 }
 
