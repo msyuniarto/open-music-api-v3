@@ -1,3 +1,4 @@
 node_modules/
 musics-api-web-server.pem
 .env
+src/api/albums/file/images/

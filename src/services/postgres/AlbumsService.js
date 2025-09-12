@@ -29,7 +29,7 @@ class AlbumsService {
 
   async getAlbums(id) {
     const queryAlbum = {
-      text: 'SELECT id, name, year FROM albums WHERE id = $1',
+      text: 'SELECT id, name, year, cover FROM albums WHERE id = $1',
       values: [id],
     };
     const resultAlbum = await this._pool.query(queryAlbum);
@@ -46,10 +46,13 @@ class AlbumsService {
 
     const resultSongs = await this._pool.query(querySongs);
 
+    const coverUrl = album.cover ? `http://localhost:${process.env.PORT}/albums/covers/${album.cover}` : null;
+
     return {
       id: album.id,
       name: album.name,
       year: album.year,
+      coverUrl,
       songs: resultSongs.rows,
     };
   }
@@ -78,6 +81,19 @@ class AlbumsService {
 
     if (!result.rows.length) {
       throw new NotFoundError('Album gagal dihapus. Id tidak ditemukan');
+    }
+  }
+
+  async addAlbumCover(id, filename) {
+    const query = {
+      text: 'UPDATE albums SET cover = $1 WHERE id = $2 RETURNING id',
+      values: [filename, id],
+    };
+
+    const result = await this._pool.query(query);
+
+    if (!result.rows.length) {
+      throw new NotFoundError('Gagal memperbarui Album Cover. Id tidak ditemukan');
     }
   }
 }

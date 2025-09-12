@@ -3,12 +3,14 @@ require('dotenv').config();
 
 const Hapi = require('@hapi/hapi');
 const Jwt = require('@hapi/jwt');
+const path = require('path');
+const Inert = require('@hapi/inert');
 const ClientError = require('./exceptions/ClientError');
 
 // albums
 const albums = require('./api/albums');
 const AlbumsService = require('./services/postgres/AlbumsService');
-const { AlbumsValidator } = require('./validator/albums');
+const AlbumsValidator = require('./validator/albums');
 
 // songs
 const songs = require('./api/songs');
@@ -45,6 +47,9 @@ const playlistActivities = require('./api/playlistActivities');
 const PlaylistActivitiesService = require('./services/postgres/PlaylistActivitiesService');
 const PlaylistActivitiesValidator = require('./validator/playlistActivities');
 const ProducerService = require('./services/rabbitmq/ProducerService');
+const UploadsValidator = require('./validator/uploads');
+
+const StorageService = require('./services/storage/StorageService');
 
 const init = async () => {
   const albumsService = new AlbumsService();
@@ -55,6 +60,7 @@ const init = async () => {
   const playlistsService = new PlaylistsService(collaborationsService);
   const playlistSongsService = new PlaylistSongsService();
   const playlistActivitiesService = new PlaylistActivitiesService();
+  const storageService = new StorageService(path.resolve(__dirname, 'api/albums/file/images'));
 
   const server = Hapi.server({
     port: process.env.PORT,
@@ -88,6 +94,9 @@ const init = async () => {
     {
       plugin: Jwt,
     },
+    {
+      plugin: Inert,
+    },
   ]);
 
   // mendefinisikan strategy autentikasi jwt
@@ -107,12 +116,18 @@ const init = async () => {
     }),
   });
 
+  const albumValidator = {
+    ...AlbumsValidator,
+    ...UploadsValidator,
+  };
+
   await server.register([
     {
       plugin: albums,
       options: {
         service: albumsService,
-        validator: AlbumsValidator,
+        storageService,
+        validator: albumValidator,
       },
     },
     {
