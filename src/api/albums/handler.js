@@ -87,6 +87,51 @@ class AlbumsHandler {
     response.code(201);
     return response;
   }
+
+  async postAlbumLikeHandler(request, h) {
+    const { id: albumId } = request.params;
+    const { id: credentialId } = request.auth.credentials;
+
+    await this._service.addAlbumLike(albumId, credentialId);
+
+    const response = h.response({
+      status: 'success',
+      message: 'Anda menyukai album ini',
+    });
+    response.code(201);
+    return response;
+  }
+
+  async getAlbumLikesHandler(request, h) {
+    const { id: albumId } = request.params;
+    const { likes, cache } = await this._service.getAlbumLikes(albumId);
+
+    const response = h.response({
+      status: 'success',
+      data: {
+        likes,
+      },
+    });
+
+    if (cache) {
+      response.header('X-Data-Source', 'cache');
+    }
+
+    return response;
+  }
+
+  async deleteAlbumLikeHandler(request, h) {
+    const { id: albumId } = request.params;
+    const { id: credentialId } = request.auth.credentials;
+
+    await this._service.deleteAlbumLike(albumId, credentialId);
+
+    const response = h.response({
+      status: 'success',
+      message: 'Anda batal menyukai album ini',
+    });
+    return response;
+  }
 }
 
 module.exports = AlbumsHandler;

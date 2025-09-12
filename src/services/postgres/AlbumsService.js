@@ -96,6 +96,73 @@ class AlbumsService {
       throw new NotFoundError('Gagal memperbarui Album Cover. Id tidak ditemukan');
     }
   }
+
+  async addAlbumLike(albumId, userId) {
+    await this.verifyAlbumExists(albumId);
+    await this.verifyUserLike(albumId, userId);
+
+    const id = `like-${nanoid(16)}`;
+
+    const query = {
+      text: 'INSERT INTO user_album_likes (id, album_id, user_id) VALUES ($1, $2, $3) RETURNING id',
+      values: [id, albumId, userId],
+    };
+
+    const result = await this._pool.query(query);
+
+    if (!result.rows[0].id) {
+      throw new InvariantError('Gagal menyukai album');
+    }
+  }
+
+  async verifyAlbumExists(id) {
+    const query = {
+      text: 'SELECT * FROM albums WHERE id = $1',
+      values: [id],
+    };
+    const result = await this._pool.query(query);
+
+    if (!result.rows.length) {
+      throw new NotFoundError('Album tidak ditemukan');
+    }
+  }
+
+  async verifyUserLike(albumId, userId) {
+    const query = {
+      text: 'SELECT * FROM user_album_likes WHERE album_id = $1 AND user_id = $2',
+      values: [albumId, userId],
+    };
+    const result = await this._pool.query(query);
+
+    if (result.rows.length > 0) {
+      throw new InvariantError('Anda sudah menyukai album ini');
+    }
+  }
+
+  async getAlbumLikes(albumId) {
+    const query = {
+      text: 'SELECT COUNT(*) FROM user_album_likes WHERE album_id = $1',
+      values: [albumId],
+    };
+
+    const result = await this._pool.query(query);
+    const likes = parseInt(result.rows[0].count, 10);
+
+    return { likes };
+  }
+
+  async deleteAlbumLike(albumId, userId) {
+    const query = {
+      text: 'DELETE FROM user_album_likes WHERE album_id = $1 AND user_id = $2 RETURNING id',
+      values: [albumId, userId],
+    };
+
+    const result = await this._pool.query(query);
+
+    if (!result.rows.length) {
+      throw new InvariantError('Gagal membatalkan suka');
+    }
+  }
 }
 
 module.exports = AlbumsService;
